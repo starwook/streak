@@ -1,4 +1,4 @@
-const CACHE = 'abstain-v7';
+const CACHE = 'abstain-v8';
 const FILES = ['./', 'index.html', 'style.css', 'rank.js', 'avatar.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {

@@ -33,13 +33,13 @@ function rankOf(score) {
 // 점수 대상: 목표가 있는 항목
 function scorable(item) { return item.goal > 0; }
 
-// 포기(목표 전 리셋/삭제) 시 깎일 점수. 이미 달성한 항목은 0.
+// 포기(목표 전 리셋/삭제) 시 깎일 점수. 이번 도전을 이미 달성했으면 0.
 function penaltyOf(item) { return scorable(item) && !item.awarded ? item.goal : 0; }
 
 // 점수 하한은 0
 function lose(meta, item) { meta.score = Math.max(0, meta.score - penaltyOf(item)); }
 
-// 등록 후 목표 일수가 실제로 지난 항목에 점수 지급(1회). 바뀌었으면 true.
+// 이번 도전 시작(createdAt) 후 목표 일수가 실제로 지난 항목에 점수 지급(도전당 1회). 바뀌었으면 true.
 function settle(items, meta, now = Date.now()) {
   let changed = false;
   items.forEach((it) => {
