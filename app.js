@@ -14,7 +14,12 @@ let items = load();
 let meta = loadMeta();
 let shownLevel = -1;
 
-function normalize(it) { return { createdAt: it.start, awarded: false, ...it }; }
+function normalize(it) {
+  const n = { createdAt: it.start, awarded: false, ...it };
+  // 예전엔 달성 후 리셋해도 새 도전으로 안 쳤다(start > createdAt로 남음) → 지금 판을 새 도전으로 맞춘다
+  if (n.awarded && n.start > n.createdAt) Object.assign(n, { awarded: false, createdAt: n.start });
+  return n;
+}
 function load() {
   try { return (JSON.parse(localStorage.getItem(KEY)) || []).map(normalize); } catch { return []; }
 }
@@ -72,7 +77,7 @@ function tick() {
       goal.querySelector('.goal-text').textContent = `${Math.floor(days) + 1}일차 / 목표 ${it.goal}일 · ${pct}%`;
       goal.querySelector('progress').value = pct;
       goal.querySelector('.stake').textContent = it.awarded
-        ? `달성 ✓ +${it.goal}점 획득 · 이제 리셋해도 감점 없음`
+        ? `달성 ✓ +${it.goal}점 획득 · 지금 리셋하면 감점 없이 새 도전`
         : `달성 시 +${it.goal}점 · 포기 시 -${it.goal}점 · 지급까지 D-${Math.ceil((it.createdAt + it.goal * DAY - Date.now()) / DAY)}`;
     }
   });
@@ -143,7 +148,8 @@ $('list').addEventListener('click', (e) => {
     it.best = Math.max(it.best, elapsed(it));
     it.resets += 1;
     it.start = Date.now();
-    if (!it.awarded) it.createdAt = it.start; // 새 도전은 처음부터 다시 센다
+    it.createdAt = it.start; // 리셋하면 항상 새 도전: 다시 달성하면 +, 포기하면 −
+    it.awarded = false;
   } else if (e.target.classList.contains('del') && confirm2(`'${it.name}'을(를) 삭제할까요?${giveUpNote(it)}`)) {
     lose(meta, it);
     items = items.filter((x) => x !== it);
