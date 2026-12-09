@@ -1,6 +1,5 @@
 // 계급·점수 로직. DOM 의존 없음 (나중에 채팅방/서버에서 재사용).
 const DAY = 86400000;
-const MIN_GOAL = 7;
 const RANKS = [
   { name: '훈련병', min: 0 },
   { name: '이병', min: 7 },
@@ -53,4 +52,4 @@ function settle(items, meta, now = Date.now()) {
   return changed;
 }
 
-if (typeof module !== 'undefined') module.exports = { RANKS, MIN_GOAL, rankOf, scorable, penaltyOf, lose, settle };
+if (typeof module !== 'undefined') module.exports = { RANKS, rankOf, scorable, penaltyOf, lose, settle };
